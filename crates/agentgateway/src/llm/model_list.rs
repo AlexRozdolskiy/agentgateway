@@ -62,7 +62,7 @@ impl ModelInfo {
 			modalities: m.modalities.clone(),
 			capabilities: m.capabilities.clone(),
 			reasoning: m.reasoning.clone(),
-			rates: m.rates.clone(),
+			rates: m.rates_on(chrono::Utc::now().date_naive()),
 			preferred_endpoints: Vec::new(),
 			metadata,
 		}

@@ -64,6 +64,40 @@ func vertexParsePricing(r io.Reader, now time.Time) (*ModelCatalog, []string, er
 	if err != nil {
 		return nil, nil, err
 	}
+	models, err := vertexModelsAt(doc, now)
+	if err != nil {
+		return nil, nil, err
+	}
+	starts, err := vertexFutureStarts(doc, now)
+	if err != nil {
+		return nil, nil, err
+	}
+	last := make(map[string]Model, len(models))
+	maps.Copy(last, models)
+	for _, start := range starts {
+		future, err := vertexModelsAt(doc, start)
+		if err != nil {
+			return nil, nil, err
+		}
+		for id, model := range models {
+			next, ok := future[id]
+			prior := last[id]
+			if !ok || (reflect.DeepEqual(prior.Rates, next.Rates) && reflect.DeepEqual(prior.Tiers, next.Tiers)) {
+				continue
+			}
+			model.Schedules = append(model.Schedules, PriceSchedule{
+				EffectiveFrom: start.Format(time.DateOnly),
+				Rates:         next.Rates,
+				Tiers:         next.Tiers,
+			})
+			models[id] = model
+			last[id] = next
+		}
+	}
+	return &ModelCatalog{Providers: map[string]Provider{vertexProviderID: {Models: models}}}, nil, nil
+}
+
+func vertexModelsAt(doc *html.Node, now time.Time) (map[string]Model, error) {
 	models := map[string]Model{}
 	services := map[string]bool{}
 	for table := range doc.Descendants() {
@@ -104,18 +138,20 @@ func vertexParsePricing(r io.Reader, now time.Time) (*ModelCatalog, []string, er
 			}
 		}
 		if inputCols[0] < 0 {
-			return nil, nil, fmt.Errorf("unrecognized Vertex %s pricing columns: %v", service, header)
+			return nil, fmt.Errorf("unrecognized Vertex %s pricing columns: %v", service, header)
 		}
 		id, usage := "", ""
 		for _, row := range rows[1:] {
 			if len(row) != len(header) {
-				return nil, nil, fmt.Errorf("Vertex %s row has %d columns, expected %d", service, len(row), len(header))
+				return nil, fmt.Errorf("Vertex %s row has %d columns, expected %d", service, len(row), len(header))
 			}
 			if row[0] != "" {
 				id, usage = "", ""
 				// Scheduled price changes are listed as "<model> through <date>" and "<model> starting <date>".
+				// Later "starting" rows replace earlier ones once their date has arrived.
 				name := strings.ToLower(row[0])
 				active := true
+				starting := false
 				for _, kw := range []string{"through", "starting"} {
 					before, date, ok := strings.Cut(name, kw)
 					if !ok {
@@ -123,12 +159,13 @@ func vertexParsePricing(r io.Reader, now time.Time) (*ModelCatalog, []string, er
 					}
 					d, err := time.Parse("January 2, 2006", strings.TrimSpace(date))
 					if err != nil {
-						return nil, nil, fmt.Errorf("Vertex %s model %q: %w", service, row[0], err)
+						return nil, fmt.Errorf("Vertex %s model %q: %w", service, row[0], err)
 					}
 					if kw == "through" {
 						active = now.Before(d.AddDate(0, 0, 1))
 					} else {
 						active = !now.Before(d)
+						starting = true
 					}
 					name = before
 					break
@@ -136,6 +173,13 @@ func vertexParsePricing(r io.Reader, now time.Time) (*ModelCatalog, []string, er
 				if active {
 					name, _, _ = strings.Cut(name, "(")
 					id = strings.Join(strings.Fields(strings.Trim(name, " *")), "-")
+					if starting {
+						model := models[id]
+						model.Tiers = slices.DeleteFunc(model.Tiers, func(t Tier) bool {
+							return t.ServiceTier == service
+						})
+						models[id] = model
+					}
 				}
 			}
 			if row[1] != "" {
@@ -158,7 +202,7 @@ func vertexParsePricing(r io.Reader, now time.Time) (*ModelCatalog, []string, er
 			case strings.HasPrefix(usage, "image output"):
 				continue
 			default:
-				return nil, nil, fmt.Errorf("unrecognized Vertex usage %q for %s %s", usage, id, service)
+				return nil, fmt.Errorf("unrecognized Vertex usage %q for %s %s", usage, id, service)
 			}
 			model := models[id]
 			for i, threshold := range []uint64{0, 200000} {
@@ -171,7 +215,7 @@ func vertexParsePricing(r io.Reader, now time.Time) (*ModelCatalog, []string, er
 				}
 				rate, err := vertexMoney(value)
 				if err != nil {
-					return nil, nil, fmt.Errorf("%s %s: %w", id, service, err)
+					return nil, fmt.Errorf("%s %s: %w", id, service, err)
 				}
 				idx := slices.IndexFunc(model.Tiers, func(t Tier) bool { return t.ServiceTier == service && t.ContextOver == threshold })
 				if idx < 0 {
@@ -189,7 +233,7 @@ func vertexParsePricing(r io.Reader, now time.Time) (*ModelCatalog, []string, er
 					dst = &rates.Output
 				}
 				if *dst != "" {
-					return nil, nil, fmt.Errorf("duplicate Vertex price for %s %s %s context %d", id, service, field, threshold)
+					return nil, fmt.Errorf("duplicate Vertex price for %s %s %s context %d", id, service, field, threshold)
 				}
 				*dst = rate
 				switch field {
@@ -201,7 +245,7 @@ func vertexParsePricing(r io.Reader, now time.Time) (*ModelCatalog, []string, er
 					}
 					if cacheCols[i] >= 0 && row[cacheCols[i]] != "N/A" {
 						if rates.CacheRead, err = vertexMoney(row[cacheCols[i]]); err != nil {
-							return nil, nil, fmt.Errorf("%s %s: %w", id, service, err)
+							return nil, fmt.Errorf("%s %s: %w", id, service, err)
 						}
 					}
 				}
@@ -211,13 +255,13 @@ func vertexParsePricing(r io.Reader, now time.Time) (*ModelCatalog, []string, er
 	}
 	for _, service := range []string{"priority", "flex"} {
 		if !services[service] {
-			return nil, nil, fmt.Errorf("no Vertex %s pricing tables found", service)
+			return nil, fmt.Errorf("no Vertex %s pricing tables found", service)
 		}
 	}
 	for id, model := range models {
 		for _, tier := range model.Tiers {
 			if tier.Rates.Input == "" || tier.Rates.Output == "" {
-				return nil, nil, fmt.Errorf("incomplete Vertex %s prices for %s context %d", tier.ServiceTier, id, tier.ContextOver)
+				return nil, fmt.Errorf("incomplete Vertex %s prices for %s context %d", tier.ServiceTier, id, tier.ContextOver)
 			}
 		}
 		// Equal long-context prices need no additional tier.
@@ -228,7 +272,49 @@ func vertexParsePricing(r io.Reader, now time.Time) (*ModelCatalog, []string, er
 		})
 		models[id] = model
 	}
-	return &ModelCatalog{Providers: map[string]Provider{vertexProviderID: {Models: models}}}, nil, nil
+	return models, nil
+}
+
+func vertexFutureStarts(doc *html.Node, now time.Time) ([]time.Time, error) {
+	seen := map[string]time.Time{}
+	for table := range doc.Descendants() {
+		if table.Type != html.ElementNode || table.Data != "table" {
+			continue
+		}
+		rows := vertexTableRows(table)
+		if len(rows) == 0 {
+			continue
+		}
+		switch joined := strings.Join(rows[0], " "); {
+		case strings.Contains(joined, "with Priority"), strings.Contains(joined, "with Flex/Batch"):
+		default:
+			continue
+		}
+		for _, row := range rows[1:] {
+			if len(row) == 0 || row[0] == "" {
+				continue
+			}
+			name := strings.ToLower(row[0])
+			_, date, ok := strings.Cut(name, "starting")
+			if !ok {
+				continue
+			}
+			date, _, _ = strings.Cut(date, ")")
+			start, err := time.Parse("January 2, 2006", strings.TrimSpace(date))
+			if err != nil {
+				return nil, fmt.Errorf("Vertex model %q: %w", row[0], err)
+			}
+			if start.After(now) {
+				seen[start.Format(time.DateOnly)] = start
+			}
+		}
+	}
+	starts := make([]time.Time, 0, len(seen))
+	for _, start := range seen {
+		starts = append(starts, start)
+	}
+	slices.SortFunc(starts, func(a, b time.Time) int { return a.Compare(b) })
+	return starts, nil
 }
 
 func vertexMoney(value string) (Money, error) {

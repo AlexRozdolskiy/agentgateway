@@ -47,6 +47,33 @@
 |`config.modelCatalog[].inline.providers.*.models.*.tiers[].rates.outputAudio`|string|Cost per 1M output audio tokens. Falls back to the output rate if unset.|
 |`config.modelCatalog[].inline.providers.*.models.*.tiers[].rates.perPage`|string|Cost per page, for document/OCR models.|
 |`config.modelCatalog[].inline.providers.*.models.*.tiers[].rates.perAudioMinute`|string|Cost per minute of input audio, for models billed by duration (such as `whisper-1`).|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules`|[]object|Future price cards, ordered by increasing UTC effective date.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].effectiveFrom`|string|UTC date when this price card takes effect, inclusive, as YYYY-MM-DD.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].rates`|object|Base rates that overlay the model's current rates from this date.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].rates.input`|string|Cost per 1M input (prompt) tokens.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].rates.output`|string|Cost per 1M output (completion) tokens.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].rates.cacheRead`|string|Cost per 1M tokens read from cache.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].rates.cacheWrite`|string|Cost per 1M tokens written to cache.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].rates.cacheWriteDetails`|object|Cost per 1M tokens written to cache, keyed by non-default TTL (`1h`, `12h`). TTLs not set fall back to cacheWrite.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].rates.reasoning`|string|Cost per 1M reasoning tokens. Falls back to the output rate if unset.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].rates.inputAudio`|string|Cost per 1M input audio tokens. Falls back to the input rate if unset.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].rates.outputAudio`|string|Cost per 1M output audio tokens. Falls back to the output rate if unset.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].rates.perPage`|string|Cost per page, for document/OCR models.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].rates.perAudioMinute`|string|Cost per minute of input audio, for models billed by duration (such as `whisper-1`).|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].tiers`|[]object|Pricing rules that replace matching service tiers from this date.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].tiers[].contextOver`|integer|Context-token threshold above which this rule applies. Defaults to zero.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].tiers[].serviceTier`|enum|Normalized served service tier; absent matches any service tier.<br>Possible values: `standard`, `flex`, `priority`, `reserved`, `ultrafast`, `fast`.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].tiers[].rates`|object|Pricing rates for this tier, overlaid on the base model rates.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].tiers[].rates.input`|string|Cost per 1M input (prompt) tokens.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].tiers[].rates.output`|string|Cost per 1M output (completion) tokens.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].tiers[].rates.cacheRead`|string|Cost per 1M tokens read from cache.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].tiers[].rates.cacheWrite`|string|Cost per 1M tokens written to cache.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].tiers[].rates.cacheWriteDetails`|object|Cost per 1M tokens written to cache, keyed by non-default TTL (`1h`, `12h`). TTLs not set fall back to cacheWrite.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].tiers[].rates.reasoning`|string|Cost per 1M reasoning tokens. Falls back to the output rate if unset.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].tiers[].rates.inputAudio`|string|Cost per 1M input audio tokens. Falls back to the input rate if unset.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].tiers[].rates.outputAudio`|string|Cost per 1M output audio tokens. Falls back to the output rate if unset.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].tiers[].rates.perPage`|string|Cost per page, for document/OCR models.|
+|`config.modelCatalog[].inline.providers.*.models.*.schedules[].tiers[].rates.perAudioMinute`|string|Cost per minute of input audio, for models billed by duration (such as `whisper-1`).|
 |`config.modelCatalog[].inline.providers.*.models.*.tags`|[]string|Freeform capability/routing tags for this model.|
 |`config.modelCatalog[].inline.providers.*.models.*.limits`|object|Token limits.|
 |`config.modelCatalog[].inline.providers.*.models.*.limits.context`|integer|Total context window, shared by input and output.|

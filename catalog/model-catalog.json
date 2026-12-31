@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generatedAt": "2026-12-30T08:24:44Z"
+    "generatedAt": "2026-12-30T22:03:08Z"
   },
   "providers": {
     "anthropic": {
@@ -5246,7 +5246,48 @@
               "xhigh",
               "max"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-03-01",
+              "rates": {
+                "input": "8",
+                "output": "40",
+                "cacheRead": "0.4",
+                "cacheWrite": "10"
+              },
+              "tiers": [
+                {
+                  "contextOver": 272000,
+                  "rates": {
+                    "input": "16",
+                    "output": "60",
+                    "cacheRead": "0.8",
+                    "cacheWrite": "20"
+                  }
+                },
+                {
+                  "serviceTier": "ultrafast",
+                  "rates": {
+                    "input": "48",
+                    "output": "240",
+                    "cacheRead": "2.4",
+                    "cacheWrite": "60"
+                  }
+                },
+                {
+                  "contextOver": 272000,
+                  "serviceTier": "ultrafast",
+                  "rates": {
+                    "input": "96",
+                    "output": "360",
+                    "cacheRead": "4.8",
+                    "cacheWrite": "120"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "global.openai.gpt-6.2-sol": {
           "name": "GPT-6.2 Sol (Global)",
@@ -8521,7 +8562,48 @@
               "xhigh",
               "max"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-03-01",
+              "rates": {
+                "input": "8.8",
+                "output": "44",
+                "cacheRead": "0.44",
+                "cacheWrite": "11"
+              },
+              "tiers": [
+                {
+                  "contextOver": 272000,
+                  "rates": {
+                    "input": "17.6",
+                    "output": "66",
+                    "cacheRead": "0.88",
+                    "cacheWrite": "22"
+                  }
+                },
+                {
+                  "serviceTier": "ultrafast",
+                  "rates": {
+                    "input": "52.8",
+                    "output": "264",
+                    "cacheRead": "2.64",
+                    "cacheWrite": "66"
+                  }
+                },
+                {
+                  "contextOver": 272000,
+                  "serviceTier": "ultrafast",
+                  "rates": {
+                    "input": "105.6",
+                    "output": "396",
+                    "cacheRead": "5.28",
+                    "cacheWrite": "132"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "openai.gpt-6.2-cyber": {
           "tags": [
@@ -11570,7 +11652,48 @@
               "xhigh",
               "max"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-03-01",
+              "rates": {
+                "input": "8.8",
+                "output": "44",
+                "cacheRead": "0.44",
+                "cacheWrite": "11"
+              },
+              "tiers": [
+                {
+                  "contextOver": 272000,
+                  "rates": {
+                    "input": "17.6",
+                    "output": "66",
+                    "cacheRead": "0.88",
+                    "cacheWrite": "22"
+                  }
+                },
+                {
+                  "serviceTier": "ultrafast",
+                  "rates": {
+                    "input": "52.8",
+                    "output": "264",
+                    "cacheRead": "2.64",
+                    "cacheWrite": "66"
+                  }
+                },
+                {
+                  "contextOver": 272000,
+                  "serviceTier": "ultrafast",
+                  "rates": {
+                    "input": "105.6",
+                    "output": "396",
+                    "cacheRead": "5.28",
+                    "cacheWrite": "132"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "us.openai.gpt-6.2-sol": {
           "name": "GPT-6.2 Sol (US)",
@@ -20138,7 +20261,17 @@
               "xhigh",
               "max"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-05-17",
+              "rates": {
+                "input": "1",
+                "output": "5",
+                "cacheRead": "0.05"
+              }
+            }
+          ]
         },
         "mai-code-2-flash": {
           "name": "MAI Code 2 Flash",
@@ -20176,7 +20309,17 @@
               "xhigh",
               "max"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-05-17",
+              "rates": {
+                "input": "0.1",
+                "output": "0.5",
+                "cacheRead": "0.01"
+              }
+            }
+          ]
         }
       }
     },
@@ -21859,7 +22002,16 @@
               "minimal",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-02-01",
+              "rates": {
+                "input": "0.625",
+                "output": "3.75"
+              }
+            }
+          ]
         },
         "system.ai.databricks-gemini-3-pro-image": {
           "name": "Nano Banana Pro",
@@ -21896,7 +22048,16 @@
               "low",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-02-01",
+              "rates": {
+                "input": "2.5",
+                "output": "15"
+              }
+            }
+          ]
         },
         "system.ai.databricks-gemini-4-argon": {
           "name": "Gemini 4 Argon",
@@ -22185,7 +22346,29 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-02-01",
+              "rates": {
+                "input": "0.3125",
+                "output": "1.875",
+                "cacheRead": "0.03125",
+                "inputAudio": "0.625"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "0.5625",
+                    "output": "3.375",
+                    "cacheRead": "0.05625",
+                    "inputAudio": "1.125"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "system.ai.gemini-3-1-pro": {
           "name": "Gemini 3.1 Pro Preview",
@@ -22256,7 +22439,48 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-02-01",
+              "rates": {
+                "input": "2.5",
+                "output": "15",
+                "cacheRead": "0.25",
+                "inputAudio": "2.5"
+              },
+              "tiers": [
+                {
+                  "contextOver": 200000,
+                  "rates": {
+                    "input": "5",
+                    "output": "22.5",
+                    "cacheRead": "0.5",
+                    "inputAudio": "5"
+                  }
+                },
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "4.5",
+                    "output": "27",
+                    "cacheRead": "0.45",
+                    "inputAudio": "4.5"
+                  }
+                },
+                {
+                  "contextOver": 200000,
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "9",
+                    "output": "40.5",
+                    "cacheRead": "0.9",
+                    "inputAudio": "9"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "system.ai.gemini-3-5-flash": {
           "name": "Gemini 3.5 Flash",
@@ -22306,7 +22530,29 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-02-01",
+              "rates": {
+                "input": "1.875",
+                "output": "11.25",
+                "cacheRead": "0.1875",
+                "inputAudio": "1.875"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "3.375",
+                    "output": "20.25",
+                    "cacheRead": "0.3375",
+                    "inputAudio": "3.375"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "system.ai.gemini-3-5-flash-lite": {
           "name": "Gemini 3.5 Flash Lite",
@@ -22356,7 +22602,29 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-02-01",
+              "rates": {
+                "input": "0.375",
+                "output": "3.125",
+                "cacheRead": "0.0375",
+                "inputAudio": "0.375"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "0.675",
+                    "output": "5.625",
+                    "cacheRead": "0.0675",
+                    "inputAudio": "0.675"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "system.ai.gemini-3-7-flash": {
           "name": "Gemini 3.7 Flash",
@@ -22406,7 +22674,29 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "1.5",
+                "output": "7.5",
+                "cacheRead": "0.15",
+                "inputAudio": "1.5"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "2.7",
+                    "output": "13.5",
+                    "cacheRead": "0.27",
+                    "inputAudio": "2.7"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "system.ai.gemini-3-8-flash": {
           "name": "Gemini 3.8 Flash",
@@ -22444,7 +22734,18 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "1.5",
+                "output": "7.5",
+                "cacheRead": "0.15",
+                "inputAudio": "1.5"
+              }
+            }
+          ]
         },
         "system.ai.gemini-3-flash": {
           "name": "Gemini 3 Flash Preview",
@@ -22495,7 +22796,29 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-02-01",
+              "rates": {
+                "input": "0.625",
+                "output": "3.75",
+                "cacheRead": "0.0625",
+                "inputAudio": "1.25"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "1.125",
+                    "output": "6.75",
+                    "cacheRead": "0.1125",
+                    "inputAudio": "2.25"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "system.ai.gemini-4-carbon": {
           "name": "Gemini 4 Carbon",
@@ -22533,7 +22856,18 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-02-01",
+              "rates": {
+                "input": "5",
+                "output": "25",
+                "cacheRead": "0.25",
+                "inputAudio": "5"
+              }
+            }
+          ]
         },
         "system.ai.gemini-4-hydrogen": {
           "name": "Gemini 4 Hydrogen",
@@ -22572,7 +22906,18 @@
               "high",
               "xhigh"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-02-01",
+              "rates": {
+                "input": "1.875",
+                "output": "9.375",
+                "cacheRead": "0.09375",
+                "inputAudio": "1.875"
+              }
+            }
+          ]
         },
         "system.ai.gemini-4-neon": {
           "name": "Gemini 4 Neon",
@@ -22610,7 +22955,18 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-02-01",
+              "rates": {
+                "input": "3.75",
+                "output": "18.75",
+                "cacheRead": "0.1875",
+                "inputAudio": "3.75"
+              }
+            }
+          ]
         },
         "system.ai.gemini-helium": {
           "name": "Gemini Helium",
@@ -22649,7 +23005,18 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-02-01",
+              "rates": {
+                "input": "1.875",
+                "output": "9.375",
+                "cacheRead": "0.09375",
+                "inputAudio": "1.875"
+              }
+            }
+          ]
         },
         "system.ai.gemma-3-12b": {
           "name": "Gemma 3 12B IT",
@@ -24112,7 +24479,17 @@
               "high",
               "xhigh"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-02-01",
+              "rates": {
+                "input": "2.5",
+                "output": "7.5",
+                "cacheRead": "0.625"
+              }
+            }
+          ]
         },
         "system.ai.grok-4-7": {
           "name": "Grok 4.7",
@@ -24157,7 +24534,27 @@
               "high",
               "xhigh"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-02-01",
+              "rates": {
+                "input": "2.5",
+                "output": "7.5",
+                "cacheRead": "0.625"
+              },
+              "tiers": [
+                {
+                  "contextOver": 199999,
+                  "rates": {
+                    "input": "5",
+                    "output": "15",
+                    "cacheRead": "1.25"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "system.ai.gte-large-en": {
           "name": "GTE Large EN v1.5",
@@ -32822,7 +33219,38 @@
               "min": 128,
               "max": 32768
             }
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "1.5",
+                "output": "7.5",
+                "cacheRead": "0.15",
+                "inputAudio": "1.5"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "flex",
+                  "rates": {
+                    "input": "0.75",
+                    "output": "3.75",
+                    "cacheRead": "0.075",
+                    "inputAudio": "0.75"
+                  }
+                },
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "2.7",
+                    "output": "13.5",
+                    "cacheRead": "0.27",
+                    "inputAudio": "2.7"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gemini-2.5-pro-preview-tts": {
           "name": "Gemini 2.5 Pro Preview TTS",
@@ -33382,7 +33810,38 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "1.5",
+                "output": "7.5",
+                "cacheRead": "0.15",
+                "inputAudio": "1.5"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "flex",
+                  "rates": {
+                    "input": "0.75",
+                    "output": "3.75",
+                    "cacheRead": "0.075",
+                    "inputAudio": "0.75"
+                  }
+                },
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "2.7",
+                    "output": "13.5",
+                    "cacheRead": "0.27",
+                    "inputAudio": "2.7"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gemini-3.5-flash-lite": {
           "name": "Gemini 3.5 Flash Lite",
@@ -33590,7 +34049,38 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "1.5",
+                "output": "7.5",
+                "cacheRead": "0.15",
+                "inputAudio": "1.5"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "flex",
+                  "rates": {
+                    "input": "0.75",
+                    "output": "3.75",
+                    "cacheRead": "0.075",
+                    "inputAudio": "0.75"
+                  }
+                },
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "2.7",
+                    "output": "13.5",
+                    "cacheRead": "0.27",
+                    "inputAudio": "2.7"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gemini-3.7-flash": {
           "name": "Gemini 3.7 Flash",
@@ -33650,7 +34140,38 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "1.5",
+                "output": "7.5",
+                "cacheRead": "0.15",
+                "inputAudio": "1.5"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "flex",
+                  "rates": {
+                    "input": "0.75",
+                    "output": "3.75",
+                    "cacheRead": "0.075",
+                    "inputAudio": "0.75"
+                  }
+                },
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "2.7",
+                    "output": "13.5",
+                    "cacheRead": "0.27",
+                    "inputAudio": "2.7"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gemini-3.8-flash": {
           "name": "Gemini 3.8 Flash",
@@ -33709,7 +34230,38 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "1.5",
+                "output": "7.5",
+                "cacheRead": "0.15",
+                "inputAudio": "1.5"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "flex",
+                  "rates": {
+                    "input": "0.75",
+                    "output": "3.75",
+                    "cacheRead": "0.075",
+                    "inputAudio": "0.75"
+                  }
+                },
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "2.7",
+                    "output": "13.5",
+                    "cacheRead": "0.27",
+                    "inputAudio": "2.7"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gemini-3.8-flash-lite-tts": {
           "name": "Gemini 3.8 Flash Lite TTS",
@@ -33754,7 +34306,32 @@
             "structuredOutput": false,
             "toolCall": false,
             "temperature": true
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "1",
+                "outputAudio": "12"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "flex",
+                  "rates": {
+                    "input": "0.5",
+                    "outputAudio": "6"
+                  }
+                },
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "1.8",
+                    "outputAudio": "21.6"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gemini-3.8-flash-tts": {
           "name": "Gemini 3.8 Flash TTS",
@@ -33799,7 +34376,32 @@
             "structuredOutput": false,
             "toolCall": false,
             "temperature": true
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "1",
+                "outputAudio": "18"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "flex",
+                  "rates": {
+                    "input": "0.5",
+                    "outputAudio": "9"
+                  }
+                },
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "1.8",
+                    "outputAudio": "32.4"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gemini-3.8-live": {
           "name": "Gemini 3.8 Live",
@@ -34360,7 +34962,38 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "1.5",
+                "output": "7.5",
+                "cacheRead": "0.15",
+                "inputAudio": "1.5"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "flex",
+                  "rates": {
+                    "input": "0.75",
+                    "output": "3.75",
+                    "cacheRead": "0.075",
+                    "inputAudio": "0.75"
+                  }
+                },
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "2.7",
+                    "output": "13.5",
+                    "cacheRead": "0.27",
+                    "inputAudio": "2.7"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gemini-flash-lite-latest": {
           "name": "Gemini Flash-Lite Latest",
@@ -34822,7 +35455,18 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "2",
+                "output": "10",
+                "cacheRead": "0.2",
+                "inputAudio": "2"
+              }
+            }
+          ]
         },
         "gemini-robotics-er-2-streaming-preview": {
           "name": "Gemini Robotics-ER 2 Streaming Preview",
@@ -34854,7 +35498,17 @@
             "structuredOutput": false,
             "toolCall": true,
             "temperature": true
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "2",
+                "output": "10",
+                "inputAudio": "2"
+              }
+            }
+          ]
         },
         "gemini-transcribe-1": {
           "name": "Gemini Transcribe 1",
@@ -36695,7 +37349,40 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "1.5",
+                "output": "7.5",
+                "cacheRead": "0.15",
+                "inputAudio": "1.5"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "2.70",
+                    "output": "13.50",
+                    "cacheRead": "0.27",
+                    "reasoning": "13.50",
+                    "inputAudio": "2.70"
+                  }
+                },
+                {
+                  "serviceTier": "flex",
+                  "rates": {
+                    "input": "0.75",
+                    "output": "3.75",
+                    "cacheRead": "0.075",
+                    "reasoning": "3.75",
+                    "inputAudio": "0.75"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gemini-3.7-flash": {
           "name": "Gemini 3.7 Flash",
@@ -36756,7 +37443,40 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "1.5",
+                "output": "7.5",
+                "cacheRead": "0.15",
+                "inputAudio": "1.5"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "2.70",
+                    "output": "13.50",
+                    "cacheRead": "0.27",
+                    "reasoning": "13.50",
+                    "inputAudio": "2.70"
+                  }
+                },
+                {
+                  "serviceTier": "flex",
+                  "rates": {
+                    "input": "0.75",
+                    "output": "3.75",
+                    "cacheRead": "0.075",
+                    "reasoning": "3.75",
+                    "inputAudio": "0.75"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gemini-3.8-flash": {
           "name": "Gemini 3.8 Flash",
@@ -36817,7 +37537,40 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "1.5",
+                "output": "7.5",
+                "cacheRead": "0.15",
+                "inputAudio": "1.5"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "2.70",
+                    "output": "13.50",
+                    "cacheRead": "0.27",
+                    "reasoning": "13.50",
+                    "inputAudio": "2.70"
+                  }
+                },
+                {
+                  "serviceTier": "flex",
+                  "rates": {
+                    "input": "0.75",
+                    "output": "3.75",
+                    "cacheRead": "0.075",
+                    "reasoning": "3.75",
+                    "inputAudio": "0.75"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gemini-3.8-flash-lite-tts": {
           "name": "Gemini 3.8 Flash Lite TTS",
@@ -36846,7 +37599,16 @@
             "structuredOutput": false,
             "toolCall": false,
             "temperature": true
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "1",
+                "outputAudio": "12"
+              }
+            }
+          ]
         },
         "gemini-3.8-flash-tts": {
           "name": "Gemini 3.8 Flash TTS",
@@ -36875,7 +37637,16 @@
             "structuredOutput": false,
             "toolCall": false,
             "temperature": true
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "1",
+                "outputAudio": "18"
+              }
+            }
+          ]
         },
         "gemini-3.8-live": {
           "name": "Gemini 3.8 Live",
@@ -37060,7 +37831,31 @@
               "high",
               "xhigh"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-12",
+              "rates": {
+                "input": "1.5",
+                "output": "7.5",
+                "cacheRead": "0.075",
+                "cacheWrite": "1.875",
+                "inputAudio": "1.5"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "2.7",
+                    "output": "13.5",
+                    "cacheRead": "0.135",
+                    "cacheWrite": "3.375",
+                    "inputAudio": "2.7"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gemini-4-live-translate": {
           "name": "Gemini 4 Live Translate",
@@ -37139,7 +37934,31 @@
               "high",
               "xhigh"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-12",
+              "rates": {
+                "input": "3",
+                "output": "15",
+                "cacheRead": "0.15",
+                "cacheWrite": "3.75",
+                "inputAudio": "3"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "5.4",
+                    "output": "27",
+                    "cacheRead": "0.27",
+                    "cacheWrite": "6.75",
+                    "inputAudio": "5.4"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gemini-decision-2": {
           "name": "Gemini Decision 2",
@@ -37290,7 +38109,31 @@
               "high",
               "xhigh"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-12",
+              "rates": {
+                "input": "1.5",
+                "output": "7.5",
+                "cacheRead": "0.075",
+                "cacheWrite": "1.875",
+                "inputAudio": "1.5"
+              },
+              "tiers": [
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "2.7",
+                    "output": "13.5",
+                    "cacheRead": "0.135",
+                    "cacheWrite": "3.375",
+                    "inputAudio": "2.7"
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gemini-live-2.5-flash-native-audio": {
           "name": "Gemini 2.5 Flash with Gemini Live API",
@@ -37515,7 +38358,18 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "2",
+                "output": "10",
+                "cacheRead": "0.2",
+                "inputAudio": "2"
+              }
+            }
+          ]
         },
         "gemini-robotics-er-2-streaming-preview": {
           "name": "Gemini Robotics-ER 2 Streaming Preview",
@@ -37555,7 +38409,17 @@
               "medium",
               "high"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "2",
+                "output": "10",
+                "inputAudio": "2"
+              }
+            }
+          ]
         },
         "gemini-transcribe-1": {
           "name": "Gemini Transcribe 1",
@@ -46793,7 +47657,85 @@
               "xhigh",
               "max"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-03-01",
+              "rates": {
+                "input": "8",
+                "output": "40",
+                "cacheRead": "0.4",
+                "cacheWrite": "10",
+                "cacheWriteDetails": {
+                  "12h": "20"
+                }
+              },
+              "tiers": [
+                {
+                  "contextOver": 272000,
+                  "rates": {
+                    "input": "16",
+                    "output": "60",
+                    "cacheRead": "0.8",
+                    "cacheWrite": "20",
+                    "cacheWriteDetails": {
+                      "12h": "40"
+                    }
+                  }
+                },
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "16",
+                    "output": "80",
+                    "cacheRead": "0.8",
+                    "cacheWrite": "20",
+                    "cacheWriteDetails": {
+                      "12h": "40"
+                    }
+                  }
+                },
+                {
+                  "contextOver": 272000,
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "32",
+                    "output": "120",
+                    "cacheRead": "1.6",
+                    "cacheWrite": "40",
+                    "cacheWriteDetails": {
+                      "12h": "80"
+                    }
+                  }
+                },
+                {
+                  "serviceTier": "ultrafast",
+                  "rates": {
+                    "input": "48",
+                    "output": "240",
+                    "cacheRead": "2.4",
+                    "cacheWrite": "60",
+                    "cacheWriteDetails": {
+                      "12h": "120"
+                    }
+                  }
+                },
+                {
+                  "contextOver": 272000,
+                  "serviceTier": "ultrafast",
+                  "rates": {
+                    "input": "96",
+                    "output": "360",
+                    "cacheRead": "4.8",
+                    "cacheWrite": "120",
+                    "cacheWriteDetails": {
+                      "12h": "240"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gpt-6.2-astra-healthcare": {
           "name": "GPT-6.2 Astra Healthcare",
@@ -46982,7 +47924,85 @@
               "xhigh",
               "max"
             ]
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-03-01",
+              "rates": {
+                "input": "2",
+                "output": "10",
+                "cacheRead": "0.1",
+                "cacheWrite": "2.5",
+                "cacheWriteDetails": {
+                  "12h": "5"
+                }
+              },
+              "tiers": [
+                {
+                  "contextOver": 272000,
+                  "rates": {
+                    "input": "4",
+                    "output": "15",
+                    "cacheRead": "0.2",
+                    "cacheWrite": "5",
+                    "cacheWriteDetails": {
+                      "12h": "10"
+                    }
+                  }
+                },
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "4",
+                    "output": "20",
+                    "cacheRead": "0.2",
+                    "cacheWrite": "5",
+                    "cacheWriteDetails": {
+                      "12h": "10"
+                    }
+                  }
+                },
+                {
+                  "contextOver": 272000,
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "8",
+                    "output": "30",
+                    "cacheRead": "0.4",
+                    "cacheWrite": "10",
+                    "cacheWriteDetails": {
+                      "12h": "20"
+                    }
+                  }
+                },
+                {
+                  "serviceTier": "ultrafast",
+                  "rates": {
+                    "input": "12",
+                    "output": "60",
+                    "cacheRead": "0.6",
+                    "cacheWrite": "15",
+                    "cacheWriteDetails": {
+                      "12h": "30"
+                    }
+                  }
+                },
+                {
+                  "contextOver": 272000,
+                  "serviceTier": "ultrafast",
+                  "rates": {
+                    "input": "24",
+                    "output": "90",
+                    "cacheRead": "1.2",
+                    "cacheWrite": "30",
+                    "cacheWriteDetails": {
+                      "12h": "60"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         },
         "gpt-6.2-sol-healthcare": {
           "name": "GPT-6.2 Sol Healthcare",
@@ -51706,7 +52726,16 @@
             "structuredOutput": true,
             "toolCall": false,
             "temperature": false
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "0.042",
+                "output": "0"
+              }
+            }
+          ]
         },
         "jev-latest": {
           "name": "Jev Latest",
@@ -51764,7 +52793,16 @@
             "structuredOutput": true,
             "toolCall": false,
             "temperature": false
-          }
+          },
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "rates": {
+                "input": "0.042",
+                "output": "0"
+              }
+            }
+          ]
         }
       }
     },

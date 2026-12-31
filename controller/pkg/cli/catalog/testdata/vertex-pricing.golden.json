@@ -334,6 +334,33 @@
                 "inputAudio": "0.375"
               }
             }
+          ],
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "tiers": [
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "2.70",
+                    "output": "13.50",
+                    "cacheRead": "0.27",
+                    "reasoning": "13.50",
+                    "inputAudio": "2.70"
+                  }
+                },
+                {
+                  "serviceTier": "flex",
+                  "rates": {
+                    "input": "0.75",
+                    "output": "3.75",
+                    "cacheRead": "0.075",
+                    "reasoning": "3.75",
+                    "inputAudio": "0.75"
+                  }
+                }
+              ]
+            }
           ]
         },
         "gemini-3.7-flash": {
@@ -358,6 +385,33 @@
                 "inputAudio": "0.375"
               }
             }
+          ],
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "tiers": [
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "2.70",
+                    "output": "13.50",
+                    "cacheRead": "0.27",
+                    "reasoning": "13.50",
+                    "inputAudio": "2.70"
+                  }
+                },
+                {
+                  "serviceTier": "flex",
+                  "rates": {
+                    "input": "0.75",
+                    "output": "3.75",
+                    "cacheRead": "0.075",
+                    "reasoning": "3.75",
+                    "inputAudio": "0.75"
+                  }
+                }
+              ]
+            }
           ]
         },
         "gemini-3.8-flash": {
@@ -381,6 +435,33 @@
                 "reasoning": "1.875",
                 "inputAudio": "0.375"
               }
+            }
+          ],
+          "schedules": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "tiers": [
+                {
+                  "serviceTier": "priority",
+                  "rates": {
+                    "input": "2.70",
+                    "output": "13.50",
+                    "cacheRead": "0.27",
+                    "reasoning": "13.50",
+                    "inputAudio": "2.70"
+                  }
+                },
+                {
+                  "serviceTier": "flex",
+                  "rates": {
+                    "input": "0.75",
+                    "output": "3.75",
+                    "cacheRead": "0.075",
+                    "reasoning": "3.75",
+                    "inputAudio": "0.75"
+                  }
+                }
+              ]
             }
           ]
         },

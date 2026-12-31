@@ -349,6 +349,20 @@ func TestModelsDevPricingAsOf(t *testing.T) {
 			if !reflect.DeepEqual(model.Rates, tt.base) || !reflect.DeepEqual(model.Tiers, wantTiers) {
 				t.Fatalf("rates = %+v and tiers = %+v, want %+v and %+v", model.Rates, model.Tiers, tt.base, wantTiers)
 			}
+			switch tt.date {
+			case "2026-11-30":
+				if len(model.Schedules) != 2 || model.Schedules[0].EffectiveFrom != "2026-12-01" || model.Schedules[1].EffectiveFrom != "2027-03-01" {
+					t.Fatalf("schedules = %+v, want 2026-12-01 then 2027-03-01", model.Schedules)
+				}
+			case "2026-12-01":
+				if len(model.Schedules) != 1 || model.Schedules[0].EffectiveFrom != "2027-03-01" {
+					t.Fatalf("schedules = %+v, want 2027-03-01", model.Schedules)
+				}
+			case "2027-03-01":
+				if len(model.Schedules) != 0 {
+					t.Fatalf("schedules = %+v, want none", model.Schedules)
+				}
+			}
 		})
 	}
 }

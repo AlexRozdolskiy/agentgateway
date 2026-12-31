@@ -115,12 +115,9 @@ func (m *Model) overlayWith(overlay Model) {
 	}
 	m.Rates.overlayWith(overlay.Rates)
 	if len(overlay.Tiers) > 0 {
-		// Replace each supplied service tier while preserving other service tiers.
-		m.Tiers = slices.DeleteFunc(m.Tiers, func(t Tier) bool {
-			return slices.ContainsFunc(overlay.Tiers, func(o Tier) bool { return o.ServiceTier == t.ServiceTier })
-		})
-		m.Tiers = append(m.Tiers, overlay.Tiers...)
+		m.Tiers = replaceServiceTiers(m.Tiers, overlay.Tiers)
 	}
+	m.Schedules = mergeSchedules(m.Schedules, overlay.Schedules)
 	for _, tag := range overlay.Tags {
 		if !slices.Contains(m.Tags, tag) {
 			m.Tags = append(m.Tags, tag)
@@ -183,10 +180,11 @@ type Model struct {
 	// Released is the release date, as YYYY-MM-DD or YYYY-MM.
 	Released string `json:"released,omitempty"`
 	// Endpoints are the client endpoints the model serves; absent means a chat model.
-	Endpoints []string `json:"endpoints,omitzero"`
-	Rates     Rates    `json:"rates,omitzero"`
-	Tiers     []Tier   `json:"tiers,omitempty"`
-	Tags      []string `json:"tags,omitempty"`
+	Endpoints []string        `json:"endpoints,omitzero"`
+	Rates     Rates           `json:"rates,omitzero"`
+	Tiers     []Tier          `json:"tiers,omitempty"`
+	Schedules []PriceSchedule `json:"schedules,omitempty"`
+	Tags      []string        `json:"tags,omitempty"`
 	// Limits are token limits. Context is the total window shared by input and output; Input,
 	// when set, is a tighter cap on the input alone.
 	Limits       Limits       `json:"limits,omitzero"`
@@ -247,6 +245,14 @@ type Tier struct {
 	ContextOver uint64 `json:"contextOver,omitempty"`
 	ServiceTier string `json:"serviceTier,omitempty"`
 	Rates       Rates  `json:"rates,omitzero"`
+}
+
+// PriceSchedule is a future price card. EffectiveFrom is the inclusive UTC date
+// when Rates overlay the model's current rates and Tiers replace matching service tiers.
+type PriceSchedule struct {
+	EffectiveFrom string `json:"effectiveFrom"`
+	Rates         Rates  `json:"rates,omitzero"`
+	Tiers         []Tier `json:"tiers,omitempty"`
 }
 
 type Money string
@@ -334,7 +340,68 @@ func (m *Model) validate() error {
 			return fmt.Errorf("tier %d: %w", i, err)
 		}
 	}
+	var previousFrom string
+	for i, schedule := range m.Schedules {
+		if _, err := time.Parse(time.DateOnly, schedule.EffectiveFrom); err != nil {
+			return fmt.Errorf("schedule %d effectiveFrom must be YYYY-MM-DD", i)
+		}
+		if previousFrom != "" && schedule.EffectiveFrom <= previousFrom {
+			return fmt.Errorf("schedule %d effectiveFrom must increase", i)
+		}
+		previousFrom = schedule.EffectiveFrom
+		if schedule.Rates.IsZero() && len(schedule.Tiers) == 0 {
+			return fmt.Errorf("schedule %d: rates or tiers are required", i)
+		}
+		if err := schedule.Rates.validate(); err != nil {
+			return fmt.Errorf("schedule %d: %w", i, err)
+		}
+		previous := make(map[string]uint64)
+		for j, t := range schedule.Tiers {
+			switch t.ServiceTier {
+			case "", "standard", "flex", "priority", "reserved", "ultrafast", "fast":
+			default:
+				return fmt.Errorf("schedule %d tier %d has unsupported serviceTier %q", i, j, t.ServiceTier)
+			}
+			if prior, ok := previous[t.ServiceTier]; ok && t.ContextOver <= prior {
+				return fmt.Errorf("schedule %d tier %d contextOver must increase within its serviceTier", i, j)
+			}
+			previous[t.ServiceTier] = t.ContextOver
+			if err := t.Rates.validate(); err != nil {
+				return fmt.Errorf("schedule %d tier %d: %w", i, j, err)
+			}
+		}
+	}
 	return nil
+}
+
+func replaceServiceTiers(base, overlay []Tier) []Tier {
+	base = slices.DeleteFunc(base, func(t Tier) bool {
+		return slices.ContainsFunc(overlay, func(o Tier) bool { return o.ServiceTier == t.ServiceTier })
+	})
+	return append(base, overlay...)
+}
+
+func mergeSchedules(base, overlay []PriceSchedule) []PriceSchedule {
+	if len(overlay) == 0 {
+		return base
+	}
+	for _, schedule := range overlay {
+		idx := slices.IndexFunc(base, func(current PriceSchedule) bool {
+			return current.EffectiveFrom == schedule.EffectiveFrom
+		})
+		if idx < 0 {
+			base = append(base, schedule)
+			continue
+		}
+		base[idx].Rates.overlayWith(schedule.Rates)
+		if len(schedule.Tiers) > 0 {
+			base[idx].Tiers = replaceServiceTiers(base[idx].Tiers, schedule.Tiers)
+		}
+	}
+	slices.SortFunc(base, func(a, b PriceSchedule) int {
+		return strings.Compare(a.EffectiveFrom, b.EffectiveFrom)
+	})
+	return base
 }
 
 func (r *Rates) validate() error {

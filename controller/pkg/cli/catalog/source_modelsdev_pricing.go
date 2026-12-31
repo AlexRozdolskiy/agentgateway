@@ -179,6 +179,95 @@ func (c modelsDevCondition) forDate(asOf string, skipped map[string]bool) models
 	return result
 }
 
+func modelsDevFutureDates(m modelsDevModel, asOf string) []string {
+	seen := map[string]bool{}
+	collect := func(cost *modelsDevCost) {
+		if cost == nil {
+			return
+		}
+		for _, price := range cost.prices() {
+			for _, override := range price.Overrides {
+				for _, date := range override.When.boundaryDates() {
+					seen[date] = true
+				}
+			}
+		}
+		for _, multiplier := range cost.Multipliers {
+			for _, date := range multiplier.When.boundaryDates() {
+				seen[date] = true
+			}
+		}
+	}
+	collect(m.Cost)
+	for _, mode := range m.Experimental.Modes {
+		collect(mode.Cost)
+	}
+	dates := make([]string, 0, len(seen))
+	for date := range seen {
+		if date > asOf {
+			dates = append(dates, date)
+		}
+	}
+	slices.Sort(dates)
+	return dates
+}
+
+func (c modelsDevCondition) boundaryDates() []string {
+	raw, ok := c["date"]
+	if !ok {
+		return nil
+	}
+	var condition map[string]json.RawMessage
+	if json.Unmarshal(raw, &condition) != nil || len(condition) != 1 {
+		return nil
+	}
+	nextDay := func(date string) string {
+		parsed, err := time.Parse(time.DateOnly, date)
+		if err != nil {
+			return ""
+		}
+		return parsed.AddDate(0, 0, 1).Format(time.DateOnly)
+	}
+	for op, value := range condition {
+		if op == "in" {
+			var dates []string
+			if json.Unmarshal(value, &dates) != nil {
+				return nil
+			}
+			var out []string
+			for _, date := range dates {
+				if _, err := time.Parse(time.DateOnly, date); err != nil {
+					return nil
+				}
+				out = append(out, date)
+				if next := nextDay(date); next != "" {
+					out = append(out, next)
+				}
+			}
+			return out
+		}
+		var date string
+		if json.Unmarshal(value, &date) != nil {
+			return nil
+		}
+		if _, err := time.Parse(time.DateOnly, date); err != nil {
+			return nil
+		}
+		switch op {
+		case "equals", "gt", "lte":
+			if next := nextDay(date); next != "" {
+				if op == "equals" {
+					return []string{date, next}
+				}
+				return []string{next}
+			}
+		case "gte", "lt":
+			return []string{date}
+		}
+	}
+	return nil
+}
+
 func modelsDevDateMatches(raw json.RawMessage, asOf string) (bool, bool) {
 	var condition map[string]json.RawMessage
 	if json.Unmarshal(raw, &condition) != nil || len(condition) != 1 {

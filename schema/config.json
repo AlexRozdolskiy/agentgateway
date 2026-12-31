@@ -706,6 +706,13 @@
             "$ref": "#/$defs/Tier"
           }
         },
+        "schedules": {
+          "description": "Future price cards, ordered by increasing UTC effective date.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PriceSchedule"
+          }
+        },
         "tags": {
           "description": "Freeform capability/routing tags for this model.",
           "type": "array",
@@ -891,6 +898,30 @@
             "fast"
           ]
         }
+      ]
+    },
+    "PriceSchedule": {
+      "type": "object",
+      "properties": {
+        "effectiveFrom": {
+          "description": "UTC date when this price card takes effect, inclusive, as YYYY-MM-DD.",
+          "type": "string"
+        },
+        "rates": {
+          "description": "Base rates that overlay the model's current rates from this date.",
+          "$ref": "#/$defs/Rates"
+        },
+        "tiers": {
+          "description": "Pricing rules that replace matching service tiers from this date.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Tier"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "effectiveFrom"
       ]
     },
     "Limits": {

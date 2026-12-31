@@ -42,9 +42,15 @@ impl Catalog {
 			.values_mut()
 			.flat_map(|p| p.models.values_mut())
 		{
-			m.tiers.retain(|t| {
-				t.unknown.is_empty() && !matches!(t.service_tier.as_ref(), Some(PricingTier::Unknown(_)))
+			m.tiers.retain(tier_is_applicable);
+			m.schedules.retain(|schedule| {
+				schedule.unknown.is_empty()
+					&& schedule.rates.unknown.is_empty()
+					&& schedule.tiers.iter().all(tier_is_applicable)
 			});
+			for schedule in &mut m.schedules {
+				schedule.tiers.retain(tier_is_applicable);
+			}
 		}
 		self.check(false)
 	}
@@ -79,28 +85,27 @@ impl Catalog {
 						&budget.unknown,
 					)?;
 				}
-				let mut previous = BTreeMap::new();
-				for (index, tier) in pricing.tiers.iter().enumerate() {
-					if strict && let Some(PricingTier::Unknown(value)) = &tier.service_tier {
-						anyhow::bail!(
-							"{provider}/{model} tier {index}: unrecognized serviceTier value {value:?}"
-						);
-					}
+				check_tiers(provider, model, &pricing.tiers, strict, &reject_unknown)?;
+				let mut previous_from = None;
+				for (index, schedule) in pricing.schedules.iter().enumerate() {
 					reject_unknown(
-						&format_args!("{provider}/{model} tier {index}"),
-						&tier.unknown,
+						&format_args!("{provider}/{model} schedule {index}"),
+						&schedule.unknown,
 					)?;
 					reject_unknown(
-						&format_args!("{provider}/{model} tier {index} rates"),
-						&tier.rates.unknown,
+						&format_args!("{provider}/{model} schedule {index} rates"),
+						&schedule.rates.unknown,
 					)?;
-					if let Some(prior) = previous.insert(tier.service_tier.as_ref(), tier.context_over)
-						&& tier.context_over <= prior
-					{
-						anyhow::bail!(
-							"{provider}/{model}: tier {index} contextOver must increase within its serviceTier"
-						);
+					let from = parse_effective_from(&schedule.effective_from)
+						.map_err(|err| anyhow::anyhow!("{provider}/{model} schedule {index}: {err}"))?;
+					if previous_from.is_some_and(|prior| from <= prior) {
+						anyhow::bail!("{provider}/{model}: schedule {index} effectiveFrom must increase");
 					}
+					previous_from = Some(from);
+					if schedule.rates.is_empty() && schedule.tiers.is_empty() {
+						anyhow::bail!("{provider}/{model} schedule {index}: rates or tiers are required");
+					}
+					check_tiers(provider, model, &schedule.tiers, strict, &reject_unknown)?;
 				}
 			}
 		}
@@ -116,11 +121,9 @@ impl Catalog {
 					Some(mut bm) => {
 						bm.rates = bm.rates.overlay(&om.rates);
 						if !om.tiers.is_empty() {
-							// Replace each supplied service tier while preserving other service tiers.
-							bm.tiers
-								.retain(|t| !om.tiers.iter().any(|o| o.service_tier == t.service_tier));
-							bm.tiers.extend(om.tiers);
+							replace_service_tiers(&mut bm.tiers, om.tiers);
 						}
+						merge_schedules(&mut bm.schedules, om.schedules);
 						bm.tags.extend(om.tags);
 						bm.name = om.name.or(bm.name);
 						bm.status = om.status.or(bm.status);
@@ -296,6 +299,9 @@ pub struct Model {
 	/// Pricing rules ordered by increasing context threshold within each service tier.
 	#[serde(default, skip_serializing_if = "Vec::is_empty")]
 	pub tiers: Vec<Tier>,
+	/// Future price cards, ordered by increasing UTC effective date.
+	#[serde(default, skip_serializing_if = "Vec::is_empty")]
+	pub schedules: Vec<PriceSchedule>,
 	/// Freeform capability/routing tags for this model.
 	#[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
 	pub tags: BTreeSet<String>,
@@ -510,6 +516,25 @@ pub struct Tier {
 	pub unknown: Unknown,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "schema", schemars(deny_unknown_fields))]
+#[serde(rename_all = "camelCase")]
+pub struct PriceSchedule {
+	/// UTC date when this price card takes effect, inclusive, as YYYY-MM-DD.
+	pub effective_from: String,
+	/// Base rates that overlay the model's current rates from this date.
+	#[serde(default, skip_serializing_if = "Rates::is_empty")]
+	pub rates: Rates,
+	/// Pricing rules that replace matching service tiers from this date.
+	#[serde(default, skip_serializing_if = "Vec::is_empty")]
+	pub tiers: Vec<Tier>,
+	/// Fields not understood by this version.
+	#[serde(flatten, skip_serializing)]
+	#[cfg_attr(feature = "schema", schemars(skip))]
+	pub unknown: Unknown,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(try_from = "String", into = "String")]
 pub struct Money(pub Decimal);
@@ -679,8 +704,22 @@ impl Model {
 	}
 
 	pub(super) fn effective_rates(&self, context_tokens: u64, service_tier: &PricingTier) -> Rates {
+		self.effective_rates_on(
+			chrono::Utc::now().date_naive(),
+			context_tokens,
+			service_tier,
+		)
+	}
+
+	pub(super) fn effective_rates_on(
+		&self,
+		as_of: chrono::NaiveDate,
+		context_tokens: u64,
+		service_tier: &PricingTier,
+	) -> Rates {
+		let (base, tiers) = self.pricing_on(as_of);
 		let select = |service_tier: Option<&PricingTier>| {
-			self.tiers.iter().rev().find(|tier| {
+			tiers.iter().rev().find(|tier| {
 				tier.service_tier.as_ref() == service_tier && context_tokens > tier.context_over
 			})
 		};
@@ -689,8 +728,93 @@ impl Model {
 		[select(None), select(Some(service_tier))]
 			.into_iter()
 			.flatten()
-			.fold(self.rates.clone(), |rates, tier| rates.overlay(&tier.rates))
+			.fold(base, |rates, tier| rates.overlay(&tier.rates))
 	}
+
+	/// Base rates in effect on `as_of`, after applying dated schedules.
+	pub fn rates_on(&self, as_of: chrono::NaiveDate) -> Rates {
+		self.pricing_on(as_of).0
+	}
+
+	fn pricing_on(&self, as_of: chrono::NaiveDate) -> (Rates, Vec<Tier>) {
+		let mut rates = self.rates.clone();
+		let mut tiers = self.tiers.clone();
+		for schedule in &self.schedules {
+			let Ok(from) = parse_effective_from(&schedule.effective_from) else {
+				continue;
+			};
+			if from > as_of {
+				break;
+			}
+			rates = rates.overlay(&schedule.rates);
+			if !schedule.tiers.is_empty() {
+				replace_service_tiers(&mut tiers, schedule.tiers.clone());
+			}
+		}
+		(rates, tiers)
+	}
+}
+
+fn parse_effective_from(value: &str) -> Result<chrono::NaiveDate, String> {
+	chrono::NaiveDate::parse_from_str(value, "%Y-%m-%d")
+		.map_err(|_| format!("effectiveFrom must be YYYY-MM-DD, got {value:?}"))
+}
+
+fn tier_is_applicable(tier: &Tier) -> bool {
+	tier.unknown.is_empty() && !matches!(tier.service_tier.as_ref(), Some(PricingTier::Unknown(_)))
+}
+
+fn replace_service_tiers(tiers: &mut Vec<Tier>, overlay: Vec<Tier>) {
+	tiers.retain(|t| !overlay.iter().any(|o| o.service_tier == t.service_tier));
+	tiers.extend(overlay);
+}
+
+fn merge_schedules(base: &mut Vec<PriceSchedule>, overlay: Vec<PriceSchedule>) {
+	for schedule in overlay {
+		if let Some(existing) = base
+			.iter_mut()
+			.find(|current| current.effective_from == schedule.effective_from)
+		{
+			existing.rates = existing.rates.overlay(&schedule.rates);
+			if !schedule.tiers.is_empty() {
+				replace_service_tiers(&mut existing.tiers, schedule.tiers);
+			}
+		} else {
+			base.push(schedule);
+		}
+	}
+	base.sort_by(|a, b| a.effective_from.cmp(&b.effective_from));
+}
+
+fn check_tiers(
+	provider: &str,
+	model: &str,
+	tiers: &[Tier],
+	strict: bool,
+	reject_unknown: &dyn Fn(&dyn fmt::Display, &Unknown) -> anyhow::Result<()>,
+) -> anyhow::Result<()> {
+	let mut previous = BTreeMap::new();
+	for (index, tier) in tiers.iter().enumerate() {
+		if strict && let Some(PricingTier::Unknown(value)) = &tier.service_tier {
+			anyhow::bail!("{provider}/{model} tier {index}: unrecognized serviceTier value {value:?}");
+		}
+		reject_unknown(
+			&format_args!("{provider}/{model} tier {index}"),
+			&tier.unknown,
+		)?;
+		reject_unknown(
+			&format_args!("{provider}/{model} tier {index} rates"),
+			&tier.rates.unknown,
+		)?;
+		if let Some(prior) = previous.insert(tier.service_tier.as_ref(), tier.context_over)
+			&& tier.context_over <= prior
+		{
+			anyhow::bail!(
+				"{provider}/{model}: tier {index} contextOver must increase within its serviceTier"
+			);
+		}
+	}
+	Ok(())
 }
 
 // count: [tokens|pages] and rate: [per n tokens|per page].
@@ -1373,5 +1497,105 @@ mod tests {
 		// An overlay that sets no page rate keeps the base one.
 		let kept = page_rate("0.005").overlay(&rates("3", "15"));
 		assert_eq!(kept.per_page, Some(m("0.005")));
+	}
+
+	#[test]
+	fn dated_schedules_switch_rates_on_the_effective_date() {
+		let catalog = from_json(
+			r#"{"providers":{"gcp.vertex_ai":{"models":{"gemini-flash":{
+				"rates":{"input":"1.35","output":"6.75"},
+				"schedules":[{
+					"effectiveFrom":"2027-01-01",
+					"rates":{"input":"2.70","output":"13.50"}
+				}]
+			}}}}}"#,
+		)
+		.unwrap();
+		let model = catalog.resolve("gcp.vertex_ai", "gemini-flash").unwrap();
+		let before = chrono::NaiveDate::from_ymd_opt(2026, 12, 31).unwrap();
+		let after = chrono::NaiveDate::from_ymd_opt(2027, 1, 1).unwrap();
+		assert_eq!(
+			model
+				.effective_rates_on(before, 0, &PricingTier::Standard)
+				.input,
+			Some(m("1.35"))
+		);
+		assert_eq!(
+			model
+				.effective_rates_on(after, 0, &PricingTier::Standard)
+				.input,
+			Some(m("2.70"))
+		);
+		assert_eq!(model.rates_on(after).output, Some(m("13.50")));
+	}
+
+	#[test]
+	fn dated_schedules_replace_matching_service_tiers() {
+		let catalog = from_json(
+			r#"{"providers":{"gcp.vertex_ai":{"models":{"gemini-flash":{
+				"rates":{"input":"1"},
+				"tiers":[{"serviceTier":"priority","rates":{"input":"1.35"}}],
+				"schedules":[{
+					"effectiveFrom":"2027-01-01",
+					"tiers":[{"serviceTier":"priority","rates":{"input":"2.70"}}]
+				}]
+			}}}}}"#,
+		)
+		.unwrap();
+		let model = catalog.resolve("gcp.vertex_ai", "gemini-flash").unwrap();
+		let before = chrono::NaiveDate::from_ymd_opt(2026, 12, 31).unwrap();
+		let after = chrono::NaiveDate::from_ymd_opt(2027, 1, 1).unwrap();
+		assert_eq!(
+			model
+				.effective_rates_on(before, 1, &PricingTier::Priority)
+				.input,
+			Some(m("1.35"))
+		);
+		assert_eq!(
+			model
+				.effective_rates_on(after, 1, &PricingTier::Priority)
+				.input,
+			Some(m("2.70"))
+		);
+	}
+
+	#[test]
+	fn overlay_merges_schedules_by_effective_date() {
+		let base = from_json(
+			r#"{"providers":{"gcp.vertex_ai":{"models":{"gemini-flash":{
+				"rates":{"input":"1.35"},
+				"schedules":[{"effectiveFrom":"2027-01-01","rates":{"input":"2.70"}}]
+			}}}}}"#,
+		)
+		.unwrap();
+		let overlay = from_json(
+			r#"{"providers":{"gcp.vertex_ai":{"models":{"gemini-flash":{
+				"schedules":[{"effectiveFrom":"2027-01-01","tiers":[{"serviceTier":"priority","rates":{"input":"4.05"}}]}]
+			}}}}}"#,
+		)
+		.unwrap();
+		let merged = base.override_with(overlay);
+		let model = merged.resolve("gcp.vertex_ai", "gemini-flash").unwrap();
+		assert_eq!(model.schedules.len(), 1);
+		assert_eq!(model.schedules[0].rates.input, Some(m("2.70")));
+		assert_eq!(model.schedules[0].tiers[0].rates.input, Some(m("4.05")));
+	}
+
+	#[test]
+	fn schedules_must_use_increasing_dates() {
+		let err = from_json(
+			r#"{"providers":{"openai":{"models":{"m":{
+				"rates":{"input":"1"},
+				"schedules":[
+					{"effectiveFrom":"2027-01-01","rates":{"input":"2"}},
+					{"effectiveFrom":"2026-12-01","rates":{"input":"3"}}
+				]
+			}}}}}"#,
+		)
+		.unwrap_err();
+		assert!(
+			err.to_string().contains("effectiveFrom must increase"),
+			"{err}"
+		);
 	}
 }

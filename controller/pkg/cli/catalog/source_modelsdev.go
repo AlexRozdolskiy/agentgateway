@@ -7,6 +7,7 @@ import (
 	"io"
 	"maps"
 	"net/http"
+	"reflect"
 	"slices"
 	"strings"
 	"time"
@@ -290,7 +291,27 @@ func modelsDevBuildModel(provider, model string, m modelsDevModel, asOf string, 
 	}
 	rates, tiers, err := modelsDevPricing(m.Cost, m.Experimental.Modes, provider, claude, provider+"/"+model, asOf, warn)
 	entry.Rates, entry.Tiers = rates, tiers
-	return entry, err
+	if err != nil {
+		return entry, err
+	}
+	lastRates, lastTiers := rates, tiers
+	silent := func(string, ...any) {}
+	for _, date := range modelsDevFutureDates(m, asOf) {
+		nextRates, nextTiers, err := modelsDevPricing(m.Cost, m.Experimental.Modes, provider, claude, provider+"/"+model, date, silent)
+		if err != nil {
+			return entry, err
+		}
+		if reflect.DeepEqual(nextRates, lastRates) && reflect.DeepEqual(nextTiers, lastTiers) {
+			continue
+		}
+		entry.Schedules = append(entry.Schedules, PriceSchedule{
+			EffectiveFrom: date,
+			Rates:         nextRates,
+			Tiers:         nextTiers,
+		})
+		lastRates, lastTiers = nextRates, nextTiers
+	}
+	return entry, nil
 }
 
 func modelsDevModalities(src []string) []string {
